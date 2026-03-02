@@ -1,2 +1,2 @@
 export * from "./Dashboard";
-export * from "./Login.jsx";
+export * from "./auth";

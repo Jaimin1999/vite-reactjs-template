@@ -1,37 +1,8 @@
-import { useEffect } from 'react';
-import { useAuth } from '../contexts/AuthProvider';
 import { Button } from '@/components';
-import { useQuery } from '@tanstack/react-query';
-import api from '../lib/axios';
-import { useNavigate } from 'react-router-dom';
+import { useDashboard } from './useDashboard';
 
 export const Dashboard = () => {
-  const navigate=useNavigate();
-  const { logout, accessToken } = useAuth();
-
-  const { data, isLoading, error,isError } = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      const response = await api.get('/users', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-      return response.data;
-    },
-    enabled: !!accessToken, // Only fetch when we have a token
-    retry: false, // prevent retry loop
-   
-   
-  });
-
-
-  useEffect(() => {
-    if (isError && error?.response?.status === 401) {
-      logout();
-      navigate("/login");
-    }
-  }, [isError, error]);
+  const { users, isLoading, error, hasUsers, isEmpty, logout } = useDashboard();
 
   return (
     <div className="min-h-screen bg-background p-8">
@@ -45,7 +16,7 @@ export const Dashboard = () => {
 
         <div className="mt-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Users List</h2>
-          
+
           {isLoading && (
             <p className="text-muted-foreground">Loading users...</p>
           )}
@@ -58,14 +29,11 @@ export const Dashboard = () => {
             </div>
           )}
 
-          {data?.success && data?.users && (
+          {hasUsers && (
             <div className="rounded-lg border border-border bg-card shadow-sm">
               <div className="divide-y divide-border">
-                {data.users.map((user) => (
-                  <div
-                    key={user.id}
-                    className="p-4 hover:bg-accent/50 transition-colors"
-                  >
+                {users.map((user) => (
+                  <div key={user.id} className="p-4 hover:bg-accent/50 transition-colors">
                     <div className="flex items-center gap-4">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-semibold">
                         {user.name.charAt(0).toUpperCase()}
@@ -81,7 +49,7 @@ export const Dashboard = () => {
             </div>
           )}
 
-          {data?.success && data?.users?.length === 0 && (
+          {isEmpty && (
             <p className="text-muted-foreground">No users found.</p>
           )}
         </div>
